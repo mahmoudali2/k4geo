@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lccdd>
+
+  <info name="HybridHCalMuonSystem_o1_v00"
+    title="SiPM-on-tile hybrid hadron calorimeter and muon system for ALFA"
+    author="Mahmoud Althakeel"
+    url="no"
+    status="development"
+    version="o1_v00">
+    <comment>
+      Steel + scintillator tiles read out by SiPMs, built with muonSystem_o1_v02 (no overlaps: flat boards).
+      Tile boards (PCB) of 36 x 36 cm, cells of 3 x 3 cm (readout segmentation).
+      Fine section: 40 sensitive layers in 2 m (calorimeter). Muon section: 4 sensitive layers in 70 cm.
+      The stack starts and ends with a sensitive layer. Barrel outside the solenoid coil, endcaps after the ECAL barrel.
+      The layer sequence uses repeat groups (layers repeat="N") of muonSystem_o1_v02.
+    </comment>
+  </info>
+
+  <define>
+    <!-- Tile board (PCB with scintillator tiles and SiPMs) = one "chamber" of the builder -->
+    <constant name="HybridTile_board_size"             value="360*mm"/>
+    <constant name="HybridTile_cell_size"              value="30*mm"/>
+    <constant name="HybridTile_cover_thickness"        value="0.5*mm"/>  <!-- steel cassette cover, one on each side -->
+    <constant name="HybridTile_reflector_thickness"    value="0.1*mm"/>  <!-- reflector foil -->
+    <constant name="HybridTile_scintillator_thickness" value="3.0*mm"/>
+    <constant name="HybridTile_pcb_thickness"          value="1.6*mm"/>  <!-- tile board with the SiPMs -->
+    <constant name="HybridTile_electronics_thickness"  value="2.0*mm"/>  <!-- space for ASICs and components -->
+    <constant name="HybridTile_board_thickness"        value="2*HybridTile_cover_thickness + HybridTile_reflector_thickness + HybridTile_scintillator_thickness + HybridTile_pcb_thickness + HybridTile_electronics_thickness"/>
+    <constant name="HybridTile_clearance"              value="0.5*mm"/>
+    <!-- muonSystem_o1_v02 without overlaps: barrel detector layer = 1 row of (board + clearance),
+         endcap detector layer = 2 rows (even / odd sectors at two z) -->
+    <constant name="HybridTile_row_thickness"              value="HybridTile_board_thickness + HybridTile_clearance"/>
+    <constant name="HybridBarrel_detector_layer_thickness" value="HybridTile_row_thickness"/>
+    <constant name="HybridEndcap_detector_layer_thickness" value="2*HybridTile_row_thickness"/>
+
+    <!-- Layer sequence (repeat groups, the same in the Barrel and Endcap below):
+         fine section: 1 detector + (HybridFine_layers - 1) x (absorber + detector),
+         muon section: HybridMuon_layers x (absorber + detector).
+         Inputs: number of layers and absorber thickness; the section depths follow from them
+         (barrel: 40 layers = 2 m, 4 layers = 70 cm) -->
+    <constant name="HybridFine_layers"             value="40"/>
+    <constant name="HybridFine_absorber_thickness" value="(2000*mm - 40*HybridBarrel_detector_layer_thickness)/39"/>
+    <constant name="HybridMuon_layers"             value="4"/>
+    <constant name="HybridMuon_absorber_thickness" value="175*mm - HybridBarrel_detector_layer_thickness"/>
+
+    <!-- Position: barrel outside the coil, endcaps after the end of the ECAL barrel envelope -->
+    <constant name="HybridBarrel_inner_radius"   value="Solenoid_coil_outer_radius + 50*mm"/>
+    <!-- Grainita ECAL barrel envelope half-length (tilted pointing modules reach beyond ECalBarrel_half_length) -->
+    <constant name="HybridECalBarrel_envelope_half_length" value="2912.1*mm"/>
+    <constant name="HybridBarrel_half_length"    value="HybridECalBarrel_envelope_half_length + 40*mm"/>
+    <constant name="HybridEndcap_z_offset"       value="HybridBarrel_half_length"/>
+    <!-- outside the 100 mrad MDI cone up to |z| = 6 m -->
+    <constant name="HybridEndcap_inner_radius"   value="600*mm"/>
+    <constant name="Hybrid_numSides"             value="12"/>
+  </define>
+
+  <display>
+    <!-- names used inside muonSystem_o1_v02: envelopes not drawn, iron ("yoke_vis") red -->
+    <vis name="no_vis"                alpha="1.0" r="1.0" g="1.0" b="1.0" showDaughters="true"  visible="false"/>
+    <vis name="yoke_vis"              alpha="1.0" r="1.0" g="0.0" b="0.0" showDaughters="false" visible="true"/>
+    <!-- side, row and board envelopes: not drawn, only the board slices -->
+    <vis name="HybridBoardVis"        alpha="1.0" r="0.2" g="0.6" b="1.0" showDaughters="true"  visible="false"/>
+    <!-- all slices of a tile board in one colour (ROOT kAzure+1) -->
+    <vis name="HybridTileVis"         alpha="1.0" r="0.2" g="0.6" b="1.0" showDaughters="false" visible="true"/>
+  </display>
+
+  <readouts>
+    <readout name="HybridHCalMuonCollection">
+      <!-- 3 x 3 cm cells; offset of half a cell puts the cell borders on the board borders (12 cells per board) -->
+      <segmentation type="CartesianGridYZ" grid_size_y="HybridTile_cell_size" grid_size_z="HybridTile_cell_size"
+                    offset_y="HybridTile_cell_size/2" offset_z="HybridTile_cell_size/2"/>
+      <!-- type: 0 barrel, +1/-1 endcaps; chamber: board number (counted over the whole barrel or endcap) -->
+      <id>system:5,type:-2,layer:6,chamber:18,slice:1,y:-6,z:-6</id>
+    </readout>
+  </readouts>
+
+  <detectors>
+    <detector name="HybridHCalMuonSystem" type="muonSystem_o1_v02" id="DetID_HCAL_Barrel"
+              readout="HybridHCalMuonCollection" vis="HybridBoardVis">
+      <type_flags type="DetType_CALORIMETER + DetType_HADRONIC + DetType_MUON"/>
+      <dimensions x="HybridTile_board_thickness/2" y="HybridTile_board_size/2" z="HybridTile_board_size/2"
+                  x_offset="0*mm" y_offset="0*mm" z_offset="0*mm" material="Air"/>
+      <!-- "calorimeter": SimCalorimeterHit (ddsim applies Birks); "tracker": SimTrackerHit -->
+      <sensitive type="calorimeter"/>
+      <!-- negative overlap = one clearance between neighbouring boards: flat boards, no tilts -->
+      <generalParameters numSides="Hybrid_numSides" overlapY="-HybridTile_clearance" overlapZ="-HybridTile_clearance"
+                         clearance="HybridTile_clearance" layeredCalorimeterData="true"/>
+
+      <Barrel rmin="HybridBarrel_inner_radius" length="2*HybridBarrel_half_length">
+        <layer type="detector"/>  <!-- fine section: the stack starts with a sensitive layer -->
+        <layers repeat="HybridFine_layers - 1">
+          <layer type="absorber" thickness="HybridFine_absorber_thickness" material="Steel235"/>
+          <layer type="detector"/>
+        </layers>
+        <!-- muon section: thicker absorbers, ends with a sensitive layer -->
+        <layers repeat="HybridMuon_layers">
+          <layer type="absorber" thickness="HybridMuon_absorber_thickness" material="Steel235"/>
+          <layer type="detector"/>
+        </layers>
+      </Barrel>
+
+      <Endcap rmin="HybridEndcap_inner_radius" z_offset="HybridEndcap_z_offset">
+        <layer type="detector"/>  <!-- fine section: the stack starts with a sensitive layer -->
+        <layers repeat="HybridFine_layers - 1">
+          <layer type="absorber" thickness="HybridFine_absorber_thickness" material="Steel235"/>
+          <layer type="detector"/>
+        </layers>
+        <!-- muon section: thicker absorbers, ends with a sensitive layer -->
+        <layers repeat="HybridMuon_layers">
+          <layer type="absorber" thickness="HybridMuon_absorber_thickness" material="Steel235"/>
+          <layer type="detector"/>
+        </layers>
+      </Endcap>
+
+      <!-- board stack (x = half thickness), from the face closest to the IP outwards -->
+      <slice x="HybridTile_cover_thickness/2"        material="Steel235" vis="HybridTileVis"/>
+      <slice x="HybridTile_reflector_thickness/2"    material="Kapton" vis="HybridTileVis"/>  <!-- stand-in for the reflector foil -->
+      <slice x="HybridTile_scintillator_thickness/2" material="G4_POLYSTYRENE" sensitive="true" vis="HybridTileVis"/>
+      <slice x="HybridTile_pcb_thickness/2"          material="PCB" vis="HybridTileVis"/>
+      <slice x="HybridTile_electronics_thickness/2"  material="Air" vis="HybridTileVis"/>
+      <slice x="HybridTile_cover_thickness/2"        material="Steel235" vis="HybridTileVis"/>
+    </detector>
+  </detectors>
+
+</lccdd>

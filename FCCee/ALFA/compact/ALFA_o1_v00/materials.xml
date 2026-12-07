@@ -243,6 +243,27 @@
     <fraction n="0.147499441912553" ref="O"/>
   </material>
 
+  <!-- Hybrid HCal + muon system (HybridHCalMuonSystem_o1_v00.xml): scintillator tiles, steel, tile boards -->
+  <!-- named as the Geant4 NIST material so that Geant4 knows its Birks constant -->
+  <material name="G4_POLYSTYRENE">
+    <D value="1.06" unit="g/cm3"/>
+    <composite n="8" ref="C"/>
+    <composite n="8" ref="H"/>
+  </material>
+  <material name="Steel235">
+    <D value="7.85" unit="g/cm3"/>
+    <fraction n="0.998" ref="Fe"/>
+    <fraction n="0.002" ref="C"/>
+  </material>
+  <material name="PCB" state="solid">
+    <D unit="g/cm3" value="1.7"/>
+    <fraction n="0.180774" ref="Si"/>
+    <fraction n="0.405633" ref="O"/>
+    <fraction n="0.278042" ref="C"/>
+    <fraction n="0.0684428" ref="H"/>
+    <fraction n="0.0671091" ref="Br"/>
+  </material>
+
 </materials>
 </lccdd>
 
